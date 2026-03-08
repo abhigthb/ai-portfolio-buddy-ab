@@ -161,6 +161,24 @@ serve(async (req) => {
                   },
                   email: { type: "string", description: "Email address from the resume" },
                   phone: { type: "string", description: "Phone number from the resume" },
+                  achievements: {
+                    type: "array",
+                    items: { type: "string" },
+                    description: "Achievements, awards, honors, or accomplishments mentioned in the resume",
+                  },
+                  workshops: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        name: { type: "string" },
+                        organizer: { type: "string" },
+                        date: { type: "string" },
+                      },
+                      required: ["name"],
+                    },
+                    description: "Workshops, certifications, courses, or training programs from the resume",
+                  },
                 },
                 required: ["name"],
               },

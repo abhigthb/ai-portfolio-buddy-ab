@@ -6,6 +6,24 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const templateStyles: Record<string, string> = {
+  minimal: `MINIMAL TEMPLATE: Clean, whitespace-heavy design. Use a white/light gray background (#fafafa). Sans-serif font (system-ui). Very minimal color - mostly black text on white. Thin borders, lots of padding. No gradients, no shadows. Simple underline links. Sections separated by subtle horizontal lines. Header is just the name in large text, no background color.`,
+
+  modern: `MODERN BOLD TEMPLATE: Dynamic and vibrant. Use a gradient hero section (purple #7c3aed to blue #3b82f6). White text on dark sections. Rounded cards with shadows for content sections. Bold headings. Accent color buttons. Smooth section transitions. Skills shown as colored pills/badges. Use CSS grid for project cards. Modern sans-serif font. Dark footer.`,
+
+  developer: `DEVELOPER TEMPLATE: Terminal/code-inspired aesthetic. Dark background (#0d1117 like GitHub). Monospace font (Fira Code, Courier New). Green accent color (#22c55e) for highlights, like terminal text. Show a fake terminal header with red/yellow/green dots. Code-block styled sections with syntax-highlighting colors. Skills as inline-code style spans. Minimal, hacker aesthetic.`,
+
+  creative: `CREATIVE TEMPLATE: Artistic and asymmetric layout. Use bold, playful colors - pink (#ec4899), orange (#f97316), purple (#8b5cf6). Asymmetric grid layouts. Rotated elements, overlapping sections. Large display font for headings. Colorful borders and backgrounds. Cards at slight angles. Abstract decorative shapes in background using CSS. Fun and expressive.`,
+
+  elegant: `ELEGANT TEMPLATE: Sophisticated with serif typography. Use warm tones - cream background (#faf5ef), dark brown text (#3d2b1f), gold accents (#b8860b). Serif font (Georgia, Playfair Display). Centered layout. Thin gold borders and dividers. Small caps for section headings. Letter-spacing on headings. Refined, magazine-like spacing. No bold colors.`,
+
+  glassmorphism: `GLASS TEMPLATE: Frosted glass effects throughout. Background gradient (indigo to purple to cyan). All content cards use backdrop-filter: blur(16px) with semi-transparent white backgrounds (rgba(255,255,255,0.15)). Subtle white borders. Rounded corners (16px+). Soft shadows. Light, airy feel. White text. Glowing accent elements.`,
+
+  "dark-luxury": `DARK LUXURY TEMPLATE: Premium dark theme. Very dark background (#0a0a0f). Gold accent color (#d4a843) for headings, borders, and highlights. Subtle gold gradient borders. Elegant serif font for headings, clean sans-serif for body. Generous spacing. Thin gold lines as dividers. Understated but luxurious. Dark cards with subtle gold borders.`,
+
+  neon: `NEON CYBER TEMPLATE: Cyberpunk-inspired. Very dark purple/blue background (#0a0015). Neon pink (#ff00ff) and cyan (#00ffff) as accent colors. CSS glow effects (box-shadow with neon colors). Monospace or futuristic font. Neon-bordered cards. Glowing text for headings using text-shadow. Dark cards with neon border glow. Grid lines or scanline effects in background.`,
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -13,6 +31,8 @@ serve(async (req) => {
     const { portfolioData, template, userId } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
+    const styleGuide = templateStyles[template] || templateStyles["minimal"];
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -25,19 +45,23 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are a portfolio website generator. Generate a complete, beautiful, standalone HTML file for a portfolio website using the "${template}" template style.
+            content: `You are a portfolio website generator. Generate a complete, beautiful, standalone HTML file.
+
+TEMPLATE STYLE TO USE:
+${styleGuide}
 
 CRITICAL RULES:
 - Use ONLY the data provided. Do NOT invent, fabricate, or add any placeholder content.
-- If a field is missing from the data, simply omit that section entirely. Never use placeholder text like "Lorem ipsum" or made-up companies/skills.
-- Include ALL provided data: name, title, summary/bio, skills, work experience (company, role, duration, description), education (institution, degree, year), contact info (email, phone), social links (github, linkedin, twitter, website), and projects (name, description, url).
+- If a field is missing or empty, simply OMIT that entire section. Never use placeholder text.
+- Include ALL provided data fields: name, title, summary/bio, skills, experience, education, contact info, social links, projects, achievements, workshops/certifications.
 - Every piece of text in the portfolio MUST come directly from the provided data.
-- Include inline CSS. Make it responsive, modern, and visually stunning.
-- Return ONLY the complete HTML string, no markdown formatting.`,
+- The visual design MUST match the template style described above. Each template should look dramatically different.
+- Include all CSS inline in a <style> tag. Make it fully responsive.
+- Return ONLY the complete HTML string, no markdown code fences or explanation.`,
           },
           {
             role: "user",
-            content: `Generate a portfolio website using ONLY this real data (do not add anything not present here): ${JSON.stringify(portfolioData)}`,
+            content: `Generate a "${template}" style portfolio website using ONLY this data (do not add anything not present here): ${JSON.stringify(portfolioData)}`,
           },
         ],
       }),
@@ -63,11 +87,8 @@ CRITICAL RULES:
 
     const aiResult = await response.json();
     let html = aiResult.choices?.[0]?.message?.content || "";
-    
-    // Clean up markdown code blocks if present
     html = html.replace(/^```html?\n?/i, "").replace(/\n?```$/i, "").trim();
 
-    // Save to database
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);

@@ -20,6 +20,8 @@ interface PortfolioData {
   phone?: string;
   socials?: { github?: string; linkedin?: string; twitter?: string; website?: string };
   projects?: { name: string; description: string; url: string }[];
+  achievements?: string[];
+  workshops?: { name: string; organizer?: string; date?: string }[];
 }
 
 const PreviewPortfolio = () => {
@@ -162,6 +164,35 @@ const PreviewPortfolio = () => {
                           )}
                         </CardContent>
                       </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Achievements */}
+              {data.achievements && data.achievements.length > 0 && (
+                <div className="mb-8">
+                  <h3 className="font-display text-lg font-semibold mb-3 text-center">Achievements</h3>
+                  <ul className="list-disc list-inside max-w-2xl mx-auto space-y-1">
+                    {data.achievements.map((a, i) => (
+                      <li key={i} className="text-sm text-muted-foreground">{a}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Workshops & Certifications */}
+              {data.workshops && data.workshops.length > 0 && (
+                <div className="mb-8">
+                  <h3 className="font-display text-lg font-semibold mb-4 text-center">Workshops & Certifications</h3>
+                  <div className="space-y-3 max-w-2xl mx-auto">
+                    {data.workshops.map((w, i) => (
+                      <div key={i} className="border-l-2 border-accent/30 pl-4">
+                        <p className="font-semibold text-foreground text-sm">{w.name}</p>
+                        {(w.organizer || w.date) && (
+                          <p className="text-xs text-muted-foreground">{[w.organizer, w.date].filter(Boolean).join(" · ")}</p>
+                        )}
+                      </div>
                     ))}
                   </div>
                 </div>

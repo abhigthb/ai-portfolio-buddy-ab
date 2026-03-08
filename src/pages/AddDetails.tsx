@@ -19,6 +19,8 @@ interface ParsedResume {
   education?: { institution: string; degree: string; year: string }[];
   email?: string;
   phone?: string;
+  achievements?: string[];
+  workshops?: { name: string; organizer?: string; date?: string }[];
 }
 
 interface Project {
@@ -131,6 +133,33 @@ const AddDetails = () => {
                         <div key={i} className="border-l-2 border-accent/30 pl-3">
                           <p className="font-medium text-foreground">{edu.degree}</p>
                           <p className="text-xs">{edu.institution} · {edu.year}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {parsed.achievements && parsed.achievements.length > 0 && (
+                  <div>
+                    <p className="font-semibold text-foreground mb-1">Achievements</p>
+                    <ul className="list-disc list-inside space-y-0.5">
+                      {parsed.achievements.map((a, i) => (
+                        <li key={i} className="text-xs">{a}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {parsed.workshops && parsed.workshops.length > 0 && (
+                  <div>
+                    <p className="font-semibold text-foreground mb-2">Workshops & Certifications</p>
+                    <div className="space-y-2">
+                      {parsed.workshops.map((w, i) => (
+                        <div key={i} className="border-l-2 border-primary/20 pl-3">
+                          <p className="font-medium text-foreground text-xs">{w.name}</p>
+                          {(w.organizer || w.date) && (
+                            <p className="text-xs">{[w.organizer, w.date].filter(Boolean).join(" · ")}</p>
+                          )}
                         </div>
                       ))}
                     </div>
