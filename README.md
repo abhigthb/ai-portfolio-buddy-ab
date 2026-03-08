@@ -1,7 +1,6 @@
 # AI Portfolio Buddy
 
 The fastest way to turn a resume into a live, interactive AI portfolio.
-
 A modern, responsive AI-powered portfolio application designed to showcase professional achievements and projects with a seamless user experience.
 
 ## 🚀 Live Demo
