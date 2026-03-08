@@ -47,15 +47,16 @@ serve(async (req) => {
             role: "system",
             content: `You are a portfolio website generator. Generate a complete, beautiful, standalone HTML file.
 
-TEMPLATE STYLE TO USE:
+TEMPLATE STYLE TO USE (THIS IS THE MOST IMPORTANT PART - YOU MUST FOLLOW THESE EXACT VISUAL INSTRUCTIONS):
 ${styleGuide}
 
 CRITICAL RULES:
+- The visual design MUST STRICTLY match the template style described above. This is non-negotiable. The background colors, fonts, layout, and overall aesthetic MUST be completely different for each template.
 - Use ONLY the data provided. Do NOT invent, fabricate, or add any placeholder content.
-- If a field is missing or empty, simply OMIT that entire section. Never use placeholder text.
-- Include ALL provided data fields: name, title, summary/bio, skills, experience, education, contact info, social links, projects, achievements, workshops/certifications.
+- If a field is missing, empty, or says "Not Specified", simply OMIT that entire section. Never use placeholder text like "Not Specified".
+- Remove any experience, education, or other entries that have "Not Specified" values.
+- Include ALL provided data fields that have real values: name, title, summary/bio, skills, experience, education, contact info, social links, projects, achievements, workshops/certifications.
 - Every piece of text in the portfolio MUST come directly from the provided data.
-- The visual design MUST match the template style described above. Each template should look dramatically different.
 - Include all CSS inline in a <style> tag. Make it fully responsive.
 - Return ONLY the complete HTML string, no markdown code fences or explanation.`,
           },

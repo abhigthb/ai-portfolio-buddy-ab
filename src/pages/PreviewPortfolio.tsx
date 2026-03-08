@@ -132,17 +132,21 @@ const PreviewPortfolio = () => {
               )}
 
               {/* Experience */}
-              {data.experience && data.experience.length > 0 && (
+              {data.experience && data.experience.filter(e => e.role && e.company && !e.role.toLowerCase().includes("not specified") && !e.company.toLowerCase().includes("not specified")).length > 0 && (
                 <div className="mb-8">
                   <h3 className="font-display text-lg font-semibold mb-4 text-center">Experience</h3>
                   <div className="space-y-4 max-w-2xl mx-auto">
-                    {data.experience.map((exp, i) => (
-                      <div key={i} className="border-l-2 border-primary/30 pl-4">
-                        <p className="font-semibold text-foreground">{exp.role}</p>
-                        <p className="text-sm text-primary">{exp.company} · {exp.duration}</p>
-                        <p className="text-sm text-muted-foreground mt-1">{exp.description}</p>
-                      </div>
-                    ))}
+                    {data.experience.filter(e => e.role && e.company && !e.role.toLowerCase().includes("not specified") && !e.company.toLowerCase().includes("not specified")).map((exp, i) => {
+                      const duration = exp.duration && !exp.duration.toLowerCase().includes("not specified") ? exp.duration : "";
+                      const description = exp.description && !exp.description.toLowerCase().includes("not specified") ? exp.description : "";
+                      return (
+                        <div key={i} className="border-l-2 border-primary/30 pl-4">
+                          <p className="font-semibold text-foreground">{exp.role}</p>
+                          <p className="text-sm text-primary">{exp.company}{duration ? ` · ${duration}` : ""}</p>
+                          {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
