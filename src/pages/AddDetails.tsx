@@ -32,6 +32,7 @@ interface Project {
 const AddDetails = () => {
   const navigate = useNavigate();
   const [parsed, setParsed] = useState<ParsedResume>({});
+  const [customTitle, setCustomTitle] = useState("");
   const [bio, setBio] = useState("");
   const [github, setGithub] = useState("");
   const [linkedin, setLinkedin] = useState("");
@@ -57,6 +58,7 @@ const AddDetails = () => {
   const handleContinue = () => {
     const fullData = {
       ...parsed,
+      ...(customTitle.trim() ? { title: customTitle.trim() } : {}),
       bio,
       socials: { github, linkedin, twitter, website },
       projects: projects.filter((p) => p.name.trim()),
@@ -175,6 +177,17 @@ const AddDetails = () => {
               <CardTitle className="text-lg font-display">About You</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label>Your Title / Headline</Label>
+                <Input
+                  placeholder={parsed.title || "e.g. Full Stack Developer, UI/UX Designer"}
+                  value={customTitle}
+                  onChange={(e) => setCustomTitle(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {parsed.title ? `Extracted: "${parsed.title}" — override it here or leave blank to keep it` : "Add a professional headline for your portfolio"}
+                </p>
+              </div>
               <div className="space-y-2">
                 <Label>Custom Bio</Label>
                 <Textarea placeholder="Tell visitors about yourself..." value={bio} onChange={(e) => setBio(e.target.value)} rows={4} />
