@@ -1,73 +1,46 @@
-# Welcome to my Lovable project
+# AI Portfolio Buddy
 
-## Project info
+A modern, responsive AI-powered portfolio application designed to showcase professional achievements and projects with a seamless user experience.
 
-**URL**: https://lovable.dev/projects/b9818c8c-b72c-4952-882a-16f2c19416f5
+## 🚀 Live Demo
+Check out the live application here: [ab-ai-portfolio-buddy-66.lovable.app](https://ab-ai-portfolio-buddy-66.lovable.app)
 
-## How can I edit this code?
+## ✨ Features
+* **AI-Driven Interface:** Built with an intelligent design philosophy for modern web standards.
+* **Responsive Design:** Fully optimized for mobile, tablet, and desktop views.
+* **Interactive Components:** Leveraging high-quality UI libraries for a polished feel.
+* **Type-Safe:** Developed with TypeScript to ensure robust code quality.
 
-There are several ways of editing your application.
+## 🛠️ Tech Stack
+This project is built using the latest web technologies:
+* **Framework:** [React](https://reactjs.org/)
+* **Build Tool:** [Vite](https://vitejs.dev/)
+* **Language:** [TypeScript](https://www.typescriptlang.org/)
+* **Styling:** [Tailwind CSS](https://tailwindcss.com/)
+* **UI Components:** [shadcn/ui](https://ui.shadcn.com/)
 
-**Use Lovable**
+## 💻 Getting Started
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/b9818c8c-b72c-4952-882a-16f2c19416f5) and start prompting.
+### Prerequisites
+* Node.js (v18.0.0 or higher)
+* npm or yarn
 
-Changes made via Lovable will be committed automatically to this repo.
+### Installation & Local Development
+1. **Clone the repository:**
+   ```sh
+   git clone https://github.com/abhigthb/ab-ai-portfolio-buddy-66
+   cd YOUR_REPO_NAME
+2. **Install dependencies:**
+   ```sh
+   npm install
+3. **Start the development server:**
+   ```sh
+   npm run dev
 
-**Use your preferred IDE**
+## 📦 Deployment
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/b9818c8c-b72c-4952-882a-16f2c19416f5) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+  The project is configured for easy deployment. While currently hosted on Lovable, it can be deployed to Vercel, Netlify,     or GitHub Pages by building the static files:
+  ```sh
+  npm run build
+  ```
+**Created by Abhinav Sharma**
