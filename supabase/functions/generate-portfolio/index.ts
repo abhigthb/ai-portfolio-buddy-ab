@@ -25,11 +25,19 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are a portfolio website generator. Generate a complete, beautiful, standalone HTML file for a portfolio website. The template style is "${template}". Include inline CSS. Make it responsive and modern. Use the provided data to fill in the content. Return ONLY the complete HTML string, no markdown formatting.`,
+            content: `You are a portfolio website generator. Generate a complete, beautiful, standalone HTML file for a portfolio website using the "${template}" template style.
+
+CRITICAL RULES:
+- Use ONLY the data provided. Do NOT invent, fabricate, or add any placeholder content.
+- If a field is missing from the data, simply omit that section entirely. Never use placeholder text like "Lorem ipsum" or made-up companies/skills.
+- Include ALL provided data: name, title, summary/bio, skills, work experience (company, role, duration, description), education (institution, degree, year), contact info (email, phone), social links (github, linkedin, twitter, website), and projects (name, description, url).
+- Every piece of text in the portfolio MUST come directly from the provided data.
+- Include inline CSS. Make it responsive, modern, and visually stunning.
+- Return ONLY the complete HTML string, no markdown formatting.`,
           },
           {
             role: "user",
-            content: `Generate a portfolio website with this data: ${JSON.stringify(portfolioData)}`,
+            content: `Generate a portfolio website using ONLY this real data (do not add anything not present here): ${JSON.stringify(portfolioData)}`,
           },
         ],
       }),
