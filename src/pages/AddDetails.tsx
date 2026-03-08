@@ -32,6 +32,7 @@ interface Project {
 const AddDetails = () => {
   const navigate = useNavigate();
   const [parsed, setParsed] = useState<ParsedResume>({});
+  const [customTitle, setCustomTitle] = useState("");
   const [bio, setBio] = useState("");
   const [github, setGithub] = useState("");
   const [linkedin, setLinkedin] = useState("");
