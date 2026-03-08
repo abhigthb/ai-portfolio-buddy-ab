@@ -38,11 +38,29 @@ const PreviewPortfolio = () => {
     if (tmpl) setTemplate(tmpl);
   }, []);
 
+  const cleanData = (d: PortfolioData): PortfolioData => {
+    const clean = { ...d };
+    if (clean.experience) {
+      clean.experience = clean.experience
+        .filter(e => e.role && e.company && !e.role.toLowerCase().includes("not specified") && !e.company.toLowerCase().includes("not specified"))
+        .map(e => ({
+          ...e,
+          duration: e.duration?.toLowerCase().includes("not specified") ? "" : e.duration,
+          description: e.description?.toLowerCase().includes("not specified") ? "" : e.description,
+        }));
+    }
+    if (clean.education) {
+      clean.education = clean.education.filter(e => e.institution && !e.institution.toLowerCase().includes("not specified"));
+    }
+    return clean;
+  };
+
   const handleGenerate = async () => {
     setGenerating(true);
     try {
+      const cleanedData = cleanData(data);
       const { data: result, error } = await supabase.functions.invoke("generate-portfolio", {
-        body: { portfolioData: data, template, userId: user?.id },
+        body: { portfolioData: cleanedData, template, userId: user?.id },
       });
       if (error) throw error;
       setGeneratedHtml(result.html);
