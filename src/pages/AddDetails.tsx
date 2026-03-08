@@ -80,10 +80,62 @@ const AddDetails = () => {
               <CardHeader>
                 <CardTitle className="text-lg font-display">Extracted from resume</CardTitle>
               </CardHeader>
-              <CardContent className="text-sm text-muted-foreground space-y-1">
-                <p><strong className="text-foreground">Name:</strong> {parsed.name}</p>
-                {parsed.title && <p><strong className="text-foreground">Title:</strong> {parsed.title}</p>}
-                {parsed.skills && <p><strong className="text-foreground">Skills:</strong> {parsed.skills.join(", ")}</p>}
+              <CardContent className="text-sm text-muted-foreground space-y-4">
+                <div className="space-y-1">
+                  <p><strong className="text-foreground">Name:</strong> {parsed.name}</p>
+                  {parsed.title && <p><strong className="text-foreground">Title:</strong> {parsed.title}</p>}
+                  {parsed.email && <p><strong className="text-foreground">Email:</strong> {parsed.email}</p>}
+                  {parsed.phone && <p><strong className="text-foreground">Phone:</strong> {parsed.phone}</p>}
+                </div>
+
+                {parsed.summary && (
+                  <div>
+                    <p className="font-semibold text-foreground mb-1">Summary</p>
+                    <p>{parsed.summary}</p>
+                  </div>
+                )}
+
+                {parsed.skills && parsed.skills.length > 0 && (
+                  <div>
+                    <p className="font-semibold text-foreground mb-1">Skills</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {parsed.skills.map((skill, i) => (
+                        <span key={i} className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {parsed.experience && parsed.experience.length > 0 && (
+                  <div>
+                    <p className="font-semibold text-foreground mb-2">Experience</p>
+                    <div className="space-y-3">
+                      {parsed.experience.map((exp, i) => (
+                        <div key={i} className="border-l-2 border-primary/30 pl-3">
+                          <p className="font-medium text-foreground">{exp.role}</p>
+                          <p className="text-xs">{exp.company} · {exp.duration}</p>
+                          <p className="text-xs mt-0.5">{exp.description}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {parsed.education && parsed.education.length > 0 && (
+                  <div>
+                    <p className="font-semibold text-foreground mb-2">Education</p>
+                    <div className="space-y-2">
+                      {parsed.education.map((edu, i) => (
+                        <div key={i} className="border-l-2 border-accent/30 pl-3">
+                          <p className="font-medium text-foreground">{edu.degree}</p>
+                          <p className="text-xs">{edu.institution} · {edu.year}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
