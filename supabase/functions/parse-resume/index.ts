@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,10 +14,25 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    // For now, since we can't directly read PDF content in edge functions easily,
-    // we'll use AI to generate a structured resume from the file name context
-    // In production, you'd use a PDF parsing library or service
-    
+    // Download the actual PDF from storage
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const { data: fileData, error: downloadError } = await supabase.storage
+      .from("resumes")
+      .download(filePath);
+
+    if (downloadError || !fileData) {
+      console.error("Download error:", downloadError);
+      throw new Error("Failed to download resume file");
+    }
+
+    // Convert PDF to base64 for AI processing
+    const arrayBuffer = await fileData.arrayBuffer();
+    const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+
+    // Use Gemini with the PDF file directly (supports PDF input)
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -24,15 +40,26 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash",
         messages: [
           {
             role: "system",
-            content: `You are a resume parser. The user has uploaded a resume PDF. Since we can't read the PDF directly, generate a realistic sample parsed resume structure. Return a JSON object with these fields: name, title, summary, skills (array), experience (array of {company, role, duration, description}), education (array of {institution, degree, year}), email, phone. Make it realistic and professional.`,
+            content: `You are a precise resume parser. Extract ONLY the actual information present in the resume PDF provided. Do NOT make up or hallucinate any data. If a field is not found in the resume, leave it empty or omit it. Return accurate data from the document.`,
           },
           {
             role: "user",
-            content: `Parse the resume uploaded at path: ${filePath} for user ${userId}. Generate realistic sample data as if you parsed a software developer's resume.`,
+            content: [
+              {
+                type: "text",
+                text: "Parse this resume PDF and extract the actual information. Only include data that is explicitly present in the document.",
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:application/pdf;base64,${base64}`,
+                },
+              },
+            ],
           },
         ],
         tools: [
@@ -40,14 +67,14 @@ serve(async (req) => {
             type: "function",
             function: {
               name: "return_parsed_resume",
-              description: "Return the parsed resume data",
+              description: "Return the parsed resume data extracted from the actual PDF",
               parameters: {
                 type: "object",
                 properties: {
-                  name: { type: "string" },
-                  title: { type: "string" },
-                  summary: { type: "string" },
-                  skills: { type: "array", items: { type: "string" } },
+                  name: { type: "string", description: "Full name from the resume" },
+                  title: { type: "string", description: "Job title or professional headline" },
+                  summary: { type: "string", description: "Professional summary or objective if present" },
+                  skills: { type: "array", items: { type: "string" }, description: "List of skills mentioned" },
                   experience: {
                     type: "array",
                     items: {
@@ -76,7 +103,7 @@ serve(async (req) => {
                   email: { type: "string" },
                   phone: { type: "string" },
                 },
-                required: ["name", "title", "summary", "skills", "experience", "education"],
+                required: ["name"],
               },
             },
           },
