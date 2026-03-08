@@ -19,6 +19,8 @@ interface ParsedResume {
   education?: { institution: string; degree: string; year: string }[];
   email?: string;
   phone?: string;
+  achievements?: string[];
+  workshops?: { name: string; organizer?: string; date?: string }[];
 }
 
 interface Project {
