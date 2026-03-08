@@ -20,6 +20,8 @@ interface PortfolioData {
   phone?: string;
   socials?: { github?: string; linkedin?: string; twitter?: string; website?: string };
   projects?: { name: string; description: string; url: string }[];
+  achievements?: string[];
+  workshops?: { name: string; organizer?: string; date?: string }[];
 }
 
 const PreviewPortfolio = () => {
