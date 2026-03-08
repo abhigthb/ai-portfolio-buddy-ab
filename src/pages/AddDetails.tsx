@@ -1,0 +1,164 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { motion } from "framer-motion";
+import { Plus, Trash2, ArrowRight } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import { toast } from "sonner";
+
+interface ParsedResume {
+  name?: string;
+  title?: string;
+  summary?: string;
+  skills?: string[];
+  experience?: { company: string; role: string; duration: string; description: string }[];
+  education?: { institution: string; degree: string; year: string }[];
+  email?: string;
+  phone?: string;
+}
+
+interface Project {
+  name: string;
+  description: string;
+  url: string;
+}
+
+const AddDetails = () => {
+  const navigate = useNavigate();
+  const [parsed, setParsed] = useState<ParsedResume>({});
+  const [bio, setBio] = useState("");
+  const [github, setGithub] = useState("");
+  const [linkedin, setLinkedin] = useState("");
+  const [twitter, setTwitter] = useState("");
+  const [website, setWebsite] = useState("");
+  const [projects, setProjects] = useState<Project[]>([{ name: "", description: "", url: "" }]);
+
+  useEffect(() => {
+    const data = sessionStorage.getItem("parsedResume");
+    if (data) {
+      setParsed(JSON.parse(data));
+    }
+  }, []);
+
+  const addProject = () => setProjects([...projects, { name: "", description: "", url: "" }]);
+  const removeProject = (i: number) => setProjects(projects.filter((_, idx) => idx !== i));
+  const updateProject = (i: number, field: keyof Project, value: string) => {
+    const updated = [...projects];
+    updated[i][field] = value;
+    setProjects(updated);
+  };
+
+  const handleContinue = () => {
+    const fullData = {
+      ...parsed,
+      bio,
+      socials: { github, linkedin, twitter, website },
+      projects: projects.filter((p) => p.name.trim()),
+    };
+    sessionStorage.setItem("portfolioData", JSON.stringify(fullData));
+    toast.success("Details saved!");
+    navigate("/select-template");
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <div className="container mx-auto pt-28 pb-16 px-4 max-w-2xl">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="font-display text-3xl font-bold text-center mb-2">Add optional details</h1>
+          <p className="text-muted-foreground text-center mb-10">
+            Enhance your portfolio with extra info (all optional)
+          </p>
+
+          {/* Parsed Summary */}
+          {parsed.name && (
+            <Card className="card-surface border-border mb-6">
+              <CardHeader>
+                <CardTitle className="text-lg font-display">Extracted from resume</CardTitle>
+              </CardHeader>
+              <CardContent className="text-sm text-muted-foreground space-y-1">
+                <p><strong className="text-foreground">Name:</strong> {parsed.name}</p>
+                {parsed.title && <p><strong className="text-foreground">Title:</strong> {parsed.title}</p>}
+                {parsed.skills && <p><strong className="text-foreground">Skills:</strong> {parsed.skills.join(", ")}</p>}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Bio */}
+          <Card className="card-surface border-border mb-6">
+            <CardHeader>
+              <CardTitle className="text-lg font-display">About You</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label>Custom Bio</Label>
+                <Textarea placeholder="Tell visitors about yourself..." value={bio} onChange={(e) => setBio(e.target.value)} rows={4} />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Social Links */}
+          <Card className="card-surface border-border mb-6">
+            <CardHeader>
+              <CardTitle className="text-lg font-display">Social Links</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>GitHub</Label>
+                <Input placeholder="https://github.com/you" value={github} onChange={(e) => setGithub(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>LinkedIn</Label>
+                <Input placeholder="https://linkedin.com/in/you" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Twitter / X</Label>
+                <Input placeholder="https://x.com/you" value={twitter} onChange={(e) => setTwitter(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Personal Website</Label>
+                <Input placeholder="https://yoursite.com" value={website} onChange={(e) => setWebsite(e.target.value)} />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Projects */}
+          <Card className="card-surface border-border mb-8">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-lg font-display">Projects</CardTitle>
+              <Button variant="ghost" size="sm" onClick={addProject}>
+                <Plus className="h-4 w-4 mr-1" /> Add
+              </Button>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {projects.map((p, i) => (
+                <div key={i} className="space-y-3 relative">
+                  {projects.length > 1 && (
+                    <button onClick={() => removeProject(i)} className="absolute top-0 right-0 text-muted-foreground hover:text-destructive">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                  <Input placeholder="Project name" value={p.name} onChange={(e) => updateProject(i, "name", e.target.value)} />
+                  <Textarea placeholder="Brief description" value={p.description} onChange={(e) => updateProject(i, "description", e.target.value)} rows={2} />
+                  <Input placeholder="Project URL (optional)" value={p.url} onChange={(e) => updateProject(i, "url", e.target.value)} />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          <div className="text-center">
+            <Button variant="hero" size="lg" onClick={handleContinue}>
+              Choose Template <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+};
+
+export default AddDetails;

@@ -1,0 +1,7 @@
+project_id = "vxedhrkrplaxqtowdtqz"
+
+[functions.parse-resume]
+verify_jwt = false
+
+[functions.generate-portfolio]
+verify_jwt = false
