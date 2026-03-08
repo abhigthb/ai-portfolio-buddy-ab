@@ -58,6 +58,7 @@ const AddDetails = () => {
   const handleContinue = () => {
     const fullData = {
       ...parsed,
+      ...(customTitle.trim() ? { title: customTitle.trim() } : {}),
       bio,
       socials: { github, linkedin, twitter, website },
       projects: projects.filter((p) => p.name.trim()),
