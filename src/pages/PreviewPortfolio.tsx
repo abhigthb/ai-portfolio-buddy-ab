@@ -63,7 +63,7 @@ const PreviewPortfolio = () => {
     try {
       const cleanedData = cleanData(data);
       const { data: result, error } = await supabase.functions.invoke("generate-portfolio", {
-        body: { portfolioData: cleanedData, template, userId: user?.id },
+        body: { portfolioData: cleanedData, template, customStyle: customStyle || undefined, userId: user?.id },
       });
       if (error) throw error;
       setGeneratedHtml(result.html);
