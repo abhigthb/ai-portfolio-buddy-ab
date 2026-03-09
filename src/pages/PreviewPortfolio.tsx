@@ -34,8 +34,10 @@ const PreviewPortfolio = () => {
   useEffect(() => {
     const pd = sessionStorage.getItem("portfolioData");
     const tmpl = sessionStorage.getItem("selectedTemplate");
+    const cs = sessionStorage.getItem("customTemplateStyle");
     if (pd) setData(JSON.parse(pd));
     if (tmpl) setTemplate(tmpl);
+    if (cs) setCustomStyle(cs);
   }, []);
 
   const cleanData = (d: PortfolioData): PortfolioData => {
