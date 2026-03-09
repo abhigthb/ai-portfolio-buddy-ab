@@ -59,6 +59,7 @@ CRITICAL RULES:
 - Remove any experience, education, or other entries that have "Not Specified" values.
 - Include ALL provided data fields that have real values: name, title, summary/bio, skills, experience, education, contact info, social links, projects, achievements, workshops/certifications.
 - Every piece of text in the portfolio MUST come directly from the provided data.
+- At the VERY END of the portfolio, add a section titled "Companies Hiring for Your Skills" or similar. Based on the user's skills list, suggest 5-8 well-known real companies that actively hire people with those skills. Show each company name with a brief one-line note about why it's relevant to the user's skillset. Style this section to match the template.
 - Include all CSS inline in a <style> tag. Make it fully responsive.
 - Return ONLY the complete HTML string, no markdown code fences or explanation.`,
           },
