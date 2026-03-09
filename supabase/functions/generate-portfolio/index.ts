@@ -28,11 +28,13 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { portfolioData, template, userId } = await req.json();
+    const { portfolioData, template, customStyle, userId } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const styleGuide = templateStyles[template] || templateStyles["minimal"];
+    const styleGuide = customStyle
+      ? `CUSTOM USER STYLE: ${customStyle}. Follow this custom description exactly for colors, fonts, layout, and overall aesthetic.`
+      : (templateStyles[template] || templateStyles["minimal"]);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -57,6 +59,7 @@ CRITICAL RULES:
 - Remove any experience, education, or other entries that have "Not Specified" values.
 - Include ALL provided data fields that have real values: name, title, summary/bio, skills, experience, education, contact info, social links, projects, achievements, workshops/certifications.
 - Every piece of text in the portfolio MUST come directly from the provided data.
+- At the VERY END of the portfolio, add a section titled "Companies Hiring for Your Skills" or similar. Based on the user's skills list, suggest 5-8 well-known real companies that actively hire people with those skills. Show each company name with a brief one-line note about why it's relevant to the user's skillset. Style this section to match the template.
 - Include all CSS inline in a <style> tag. Make it fully responsive.
 - Return ONLY the complete HTML string, no markdown code fences or explanation.`,
           },

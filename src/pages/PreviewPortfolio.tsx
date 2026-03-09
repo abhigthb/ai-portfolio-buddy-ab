@@ -30,12 +30,15 @@ const PreviewPortfolio = () => {
   const [generating, setGenerating] = useState(false);
   const [generatedHtml, setGeneratedHtml] = useState<string | null>(null);
   const { user } = useAuth();
+  const [customStyle, setCustomStyle] = useState("");
 
   useEffect(() => {
     const pd = sessionStorage.getItem("portfolioData");
     const tmpl = sessionStorage.getItem("selectedTemplate");
+    const cs = sessionStorage.getItem("customTemplateStyle");
     if (pd) setData(JSON.parse(pd));
     if (tmpl) setTemplate(tmpl);
+    if (cs) setCustomStyle(cs);
   }, []);
 
   const cleanData = (d: PortfolioData): PortfolioData => {
@@ -60,7 +63,7 @@ const PreviewPortfolio = () => {
     try {
       const cleanedData = cleanData(data);
       const { data: result, error } = await supabase.functions.invoke("generate-portfolio", {
-        body: { portfolioData: cleanedData, template, userId: user?.id },
+        body: { portfolioData: cleanedData, template, customStyle: customStyle || undefined, userId: user?.id },
       });
       if (error) throw error;
       setGeneratedHtml(result.html);

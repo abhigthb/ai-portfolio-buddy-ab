@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
-import { Check, ArrowRight, Sparkles } from "lucide-react";
+import { Check, ArrowRight, Sparkles, Pen } from "lucide-react";
 import Navbar from "@/components/Navbar";
 
 const templates = [
@@ -175,10 +176,16 @@ const templates = [
 
 const SelectTemplate = () => {
   const [selected, setSelected] = useState("minimal");
+  const [customStyle, setCustomStyle] = useState("");
   const navigate = useNavigate();
 
   const handleGenerate = () => {
     sessionStorage.setItem("selectedTemplate", selected);
+    if (customStyle.trim()) {
+      sessionStorage.setItem("customTemplateStyle", customStyle.trim());
+    } else {
+      sessionStorage.removeItem("customTemplateStyle");
+    }
     navigate("/preview-portfolio");
   };
 
@@ -251,6 +258,25 @@ const SelectTemplate = () => {
               </motion.div>
             ))}
           </div>
+
+          {/* Custom Style Input */}
+          <Card className="card-surface border-border mb-10 max-w-2xl mx-auto">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Pen className="h-4 w-4 text-primary" />
+                <h3 className="font-display font-semibold text-sm">Custom Style (Optional)</h3>
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                Describe your own template style. This will override the selected template above.
+              </p>
+              <Textarea
+                placeholder="e.g. A retro 80s vaporwave theme with pastel gradients, pixel fonts, and neon grid backgrounds..."
+                value={customStyle}
+                onChange={(e) => setCustomStyle(e.target.value)}
+                className="min-h-[80px] text-sm"
+              />
+            </CardContent>
+          </Card>
 
           <div className="text-center">
             <Button variant="hero" size="lg" onClick={handleGenerate}>
