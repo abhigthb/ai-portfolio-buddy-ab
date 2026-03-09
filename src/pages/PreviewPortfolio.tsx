@@ -30,6 +30,7 @@ const PreviewPortfolio = () => {
   const [generating, setGenerating] = useState(false);
   const [generatedHtml, setGeneratedHtml] = useState<string | null>(null);
   const { user } = useAuth();
+  const [customStyle, setCustomStyle] = useState("");
 
   useEffect(() => {
     const pd = sessionStorage.getItem("portfolioData");
