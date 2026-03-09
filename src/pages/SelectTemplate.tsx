@@ -259,6 +259,25 @@ const SelectTemplate = () => {
             ))}
           </div>
 
+          {/* Custom Style Input */}
+          <Card className="card-surface border-border mb-10 max-w-2xl mx-auto">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Pen className="h-4 w-4 text-primary" />
+                <h3 className="font-display font-semibold text-sm">Custom Style (Optional)</h3>
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                Describe your own template style. This will override the selected template above.
+              </p>
+              <Textarea
+                placeholder="e.g. A retro 80s vaporwave theme with pastel gradients, pixel fonts, and neon grid backgrounds..."
+                value={customStyle}
+                onChange={(e) => setCustomStyle(e.target.value)}
+                className="min-h-[80px] text-sm"
+              />
+            </CardContent>
+          </Card>
+
           <div className="text-center">
             <Button variant="hero" size="lg" onClick={handleGenerate}>
               Generate Portfolio <ArrowRight className="ml-2 h-5 w-5" />
