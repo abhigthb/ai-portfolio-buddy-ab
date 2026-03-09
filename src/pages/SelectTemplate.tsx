@@ -176,10 +176,16 @@ const templates = [
 
 const SelectTemplate = () => {
   const [selected, setSelected] = useState("minimal");
+  const [customStyle, setCustomStyle] = useState("");
   const navigate = useNavigate();
 
   const handleGenerate = () => {
     sessionStorage.setItem("selectedTemplate", selected);
+    if (customStyle.trim()) {
+      sessionStorage.setItem("customTemplateStyle", customStyle.trim());
+    } else {
+      sessionStorage.removeItem("customTemplateStyle");
+    }
     navigate("/preview-portfolio");
   };
 
