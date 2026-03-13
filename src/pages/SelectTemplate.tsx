@@ -190,8 +190,15 @@ const SelectTemplate = () => {
     navigate("/preview-portfolio");
   };
 
+  const pageBg = useMemo(() => getPageBackground(customStyle), [customStyle]);
+
   return (
-    <div className="min-h-screen bg-background">
+    <div
+      className="min-h-screen transition-all duration-700"
+      style={{
+        background: pageBg || "hsl(var(--background))",
+      }}
+    >
       <Navbar />
       <div className="container mx-auto pt-28 pb-16 px-4 max-w-5xl">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
