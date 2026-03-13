@@ -179,12 +179,12 @@ export default function CustomStylePreview({ customStyle }: { customStyle: strin
                 <div
                   key={s}
                   className="px-3 py-1 rounded-full text-[10px] font-medium transition-all duration-300"
-                  style={{
-                    background: theme.accent,
-                    color: theme.bg.startsWith("#") && parseInt(theme.bg.slice(1), 16) < 0x888888 ? "#fff" : "#000",
-                    opacity: 0.75,
-                    boxShadow: theme.glow || "none",
-                  }}
+                    style={{
+                      background: theme.accent,
+                      color: theme.chipText || "hsl(var(--primary-foreground))",
+                      opacity: 0.75,
+                      boxShadow: theme.glow || "none",
+                    }}
                 >
                   {s}
                 </div>
