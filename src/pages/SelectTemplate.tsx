@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
 import { Check, ArrowRight, Sparkles, Pen } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import CustomStylePreview, { getPageBackground } from "@/components/CustomStylePreview";
 
 const templates = [
   {
