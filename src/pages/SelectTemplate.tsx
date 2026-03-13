@@ -283,6 +283,7 @@ const SelectTemplate = () => {
                 onChange={(e) => setCustomStyle(e.target.value)}
                 className="min-h-[80px] text-sm"
               />
+              <CustomStylePreview customStyle={customStyle} />
             </CardContent>
           </Card>
 
