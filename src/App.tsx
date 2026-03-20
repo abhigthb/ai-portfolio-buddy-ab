@@ -13,6 +13,7 @@ import ResumeUpload from "./pages/ResumeUpload";
 import AddDetails from "./pages/AddDetails";
 import SelectTemplate from "./pages/SelectTemplate";
 import PreviewPortfolio from "./pages/PreviewPortfolio";
+import PublicPortfolio from "./pages/PublicPortfolio";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
