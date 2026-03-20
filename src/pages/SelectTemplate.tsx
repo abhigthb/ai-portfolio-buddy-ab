@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
 import { Check, ArrowRight, Sparkles, Pen } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import CustomStylePreview, { getPageBackground } from "@/components/CustomStylePreview";
+import CustomStylePreview from "@/components/CustomStylePreview";
 
 const templates = [
   {
@@ -190,15 +190,8 @@ const SelectTemplate = () => {
     navigate("/preview-portfolio");
   };
 
-  const pageBg = useMemo(() => getPageBackground(customStyle), [customStyle]);
-
   return (
-    <div
-      className="min-h-screen transition-all duration-700"
-      style={{
-        background: pageBg || "hsl(var(--background))",
-      }}
-    >
+    <div className="min-h-screen bg-background">
       <Navbar />
       <div className="container mx-auto pt-28 pb-16 px-4 max-w-5xl">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
