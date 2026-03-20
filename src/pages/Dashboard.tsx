@@ -3,17 +3,26 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { Plus, FileText, Eye, Trash2 } from "lucide-react";
+import { Plus, FileText, Eye, Trash2, Download, ExternalLink } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface Portfolio {
   id: string;
   name: string;
   template: string;
   created_at: string;
+  generated_html: string | null;
+  is_published: boolean | null;
+  slug: string | null;
 }
 
 const Dashboard = () => {
@@ -21,13 +30,15 @@ const Dashboard = () => {
   const { user } = useAuth();
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
   const [loading, setLoading] = useState(true);
+  const [previewHtml, setPreviewHtml] = useState<string | null>(null);
+  const [previewName, setPreviewName] = useState("");
 
   useEffect(() => {
     if (!user) return;
     const fetchPortfolios = async () => {
       const { data, error } = await supabase
         .from("portfolios")
-        .select("*")
+        .select("id, name, template, created_at, generated_html, is_published, slug")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
@@ -49,6 +60,30 @@ const Dashboard = () => {
       setPortfolios((prev) => prev.filter((p) => p.id !== id));
       toast.success("Portfolio deleted");
     }
+  };
+
+  const handleView = (portfolio: Portfolio) => {
+    if (!portfolio.generated_html) {
+      toast.error("This portfolio has no generated content yet");
+      return;
+    }
+    setPreviewName(portfolio.name);
+    setPreviewHtml(portfolio.generated_html);
+  };
+
+  const handleDownload = (portfolio: Portfolio) => {
+    if (!portfolio.generated_html) {
+      toast.error("No HTML to download");
+      return;
+    }
+    const blob = new Blob([portfolio.generated_html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `portfolio-${portfolio.name.toLowerCase().replace(/\s+/g, "-")}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Downloaded!");
   };
 
   return (
@@ -83,34 +118,87 @@ const Dashboard = () => {
             </Card>
           ) : (
             <div className="grid md:grid-cols-2 gap-6">
-              {portfolios.map((p) => (
-                <Card key={p.id} className="card-surface border-border">
-                  <CardHeader className="flex flex-row items-start justify-between">
-                    <div>
-                      <CardTitle className="font-display text-lg">{p.name}</CardTitle>
-                      <p className="text-sm text-muted-foreground capitalize mt-1">{p.template} template</p>
-                    </div>
-                    <button
-                      onClick={() => deletePortfolio(p.id)}
-                      className="text-muted-foreground hover:text-destructive transition-colors"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-xs text-muted-foreground mb-4">
-                      Created {new Date(p.created_at).toLocaleDateString()}
-                    </p>
-                    <Button variant="outline" size="sm">
-                      <Eye className="h-4 w-4 mr-1" /> View
-                    </Button>
-                  </CardContent>
-                </Card>
+              {portfolios.map((p, i) => (
+                <motion.div
+                  key={p.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.06, duration: 0.4 }}
+                >
+                  <Card className="card-surface border-border group hover:shadow-lg transition-shadow duration-300">
+                    <CardHeader className="flex flex-row items-start justify-between pb-2">
+                      <div>
+                        <CardTitle className="font-display text-lg">{p.name}</CardTitle>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="text-xs text-muted-foreground capitalize">{p.template} template</span>
+                          {p.is_published && (
+                            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/20">
+                              Published
+                            </span>
+                          )}
+                          {p.generated_html && !p.is_published && (
+                            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                              Draft
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => deletePortfolio(p.id)}
+                        className="text-muted-foreground hover:text-destructive transition-colors p-1"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-xs text-muted-foreground mb-4">
+                        Created {new Date(p.created_at).toLocaleDateString()}
+                      </p>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleView(p)}
+                          disabled={!p.generated_html}
+                        >
+                          <Eye className="h-4 w-4 mr-1" /> View
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDownload(p)}
+                          disabled={!p.generated_html}
+                        >
+                          <Download className="h-4 w-4 mr-1" /> Download
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
               ))}
             </div>
           )}
         </motion.div>
       </div>
+
+      {/* Portfolio Preview Dialog */}
+      <Dialog open={!!previewHtml} onOpenChange={(open) => !open && setPreviewHtml(null)}>
+        <DialogContent className="max-w-5xl h-[85vh] flex flex-col p-0">
+          <DialogHeader className="p-4 pb-2 border-b border-border">
+            <DialogTitle className="font-display">{previewName}</DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-hidden">
+            {previewHtml && (
+              <iframe
+                srcDoc={previewHtml}
+                title="Portfolio Preview"
+                className="w-full h-full border-0"
+                sandbox="allow-scripts"
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
