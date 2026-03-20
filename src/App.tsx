@@ -34,6 +34,7 @@ const App = () => (
             <Route path="/add-details" element={<ProtectedRoute><AddDetails /></ProtectedRoute>} />
             <Route path="/select-template" element={<ProtectedRoute><SelectTemplate /></ProtectedRoute>} />
             <Route path="/preview-portfolio" element={<ProtectedRoute><PreviewPortfolio /></ProtectedRoute>} />
+            <Route path="/p/:slug" element={<PublicPortfolio />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

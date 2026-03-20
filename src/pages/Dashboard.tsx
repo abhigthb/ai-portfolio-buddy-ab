@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { Plus, FileText, Eye, Trash2, Download, ExternalLink } from "lucide-react";
+import { Plus, FileText, Eye, Trash2, Download, Share2, RefreshCw } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,6 +23,7 @@ interface Portfolio {
   generated_html: string | null;
   is_published: boolean | null;
   slug: string | null;
+  portfolio_data: Record<string, unknown> | null;
 }
 
 const Dashboard = () => {
@@ -38,14 +39,14 @@ const Dashboard = () => {
     const fetchPortfolios = async () => {
       const { data, error } = await supabase
         .from("portfolios")
-        .select("id, name, template, created_at, generated_html, is_published, slug")
+        .select("id, name, template, created_at, generated_html, is_published, slug, portfolio_data")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
       if (error) {
         console.error(error);
       } else {
-        setPortfolios(data || []);
+        setPortfolios((data as unknown as Portfolio[]) || []);
       }
       setLoading(false);
     };
@@ -84,6 +85,40 @@ const Dashboard = () => {
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Downloaded!");
+  };
+
+  const handleShare = (portfolio: Portfolio) => {
+    if (!portfolio.is_published || !portfolio.slug) {
+      toast.error("Publish the portfolio first to share it");
+      return;
+    }
+    const publicUrl = `${window.location.origin}/p/${portfolio.slug}`;
+    navigator.clipboard.writeText(publicUrl).then(() => {
+      toast.success("Share link copied to clipboard!");
+    }).catch(() => {
+      // Fallback for older browsers
+      const input = document.createElement("input");
+      input.value = publicUrl;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      document.body.removeChild(input);
+      toast.success("Share link copied!");
+    });
+  };
+
+  const handleRegenerate = (portfolio: Portfolio) => {
+    if (!portfolio.portfolio_data) {
+      toast.error("No saved data to regenerate from");
+      return;
+    }
+    // Navigate to template selection with portfolio data pre-loaded
+    navigate("/select-template", {
+      state: {
+        portfolioData: portfolio.portfolio_data,
+        regenerateId: portfolio.id,
+      },
+    });
   };
 
   return (
@@ -154,7 +189,7 @@ const Dashboard = () => {
                       <p className="text-xs text-muted-foreground mb-4">
                         Created {new Date(p.created_at).toLocaleDateString()}
                       </p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Button
                           variant="outline"
                           size="sm"
@@ -170,6 +205,22 @@ const Dashboard = () => {
                           disabled={!p.generated_html}
                         >
                           <Download className="h-4 w-4 mr-1" /> Download
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleShare(p)}
+                          disabled={!p.is_published || !p.slug}
+                        >
+                          <Share2 className="h-4 w-4 mr-1" /> Share
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleRegenerate(p)}
+                          disabled={!p.portfolio_data}
+                        >
+                          <RefreshCw className="h-4 w-4 mr-1" /> Regenerate
                         </Button>
                       </div>
                     </CardContent>
