@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { Plus, Trash2, ArrowRight } from "lucide-react";
+import { Plus, Trash2, ArrowRight, Camera, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { toast } from "sonner";
 
@@ -27,6 +27,7 @@ interface Project {
   name: string;
   description: string;
   url: string;
+  skills?: string[];
 }
 
 const AddDetails = () => {
@@ -39,6 +40,8 @@ const AddDetails = () => {
   const [twitter, setTwitter] = useState("");
   const [website, setWebsite] = useState("");
   const [projects, setProjects] = useState<Project[]>([{ name: "", description: "", url: "" }]);
+  const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const data = sessionStorage.getItem("parsedResume");
@@ -51,8 +54,22 @@ const AddDetails = () => {
   const removeProject = (i: number) => setProjects(projects.filter((_, idx) => idx !== i));
   const updateProject = (i: number, field: keyof Project, value: string) => {
     const updated = [...projects];
-    updated[i][field] = value;
+    (updated[i] as any)[field] = value;
     setProjects(updated);
+  };
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Photo must be under 5MB");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setProfilePhoto(reader.result as string);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleContinue = () => {
@@ -62,6 +79,7 @@ const AddDetails = () => {
       bio,
       socials: { github, linkedin, twitter, website },
       projects: projects.filter((p) => p.name.trim()),
+      ...(profilePhoto ? { profilePhoto } : {}),
     };
     sessionStorage.setItem("portfolioData", JSON.stringify(fullData));
     toast.success("Details saved!");
@@ -170,6 +188,54 @@ const AddDetails = () => {
               </CardContent>
             </Card>
           )}
+
+          {/* Profile Photo */}
+          <Card className="card-surface border-border mb-6">
+            <CardHeader>
+              <CardTitle className="text-lg font-display">Profile Photo</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-6">
+                <div
+                  className="w-24 h-24 rounded-full border-2 border-dashed border-border flex items-center justify-center cursor-pointer hover:border-primary/50 transition-colors overflow-hidden relative group"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {profilePhoto ? (
+                    <>
+                      <img src={profilePhoto} alt="Profile" className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-foreground/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <Camera className="h-5 w-5 text-background" />
+                      </div>
+                    </>
+                  ) : (
+                    <Camera className="h-8 w-8 text-muted-foreground" />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Upload a profile photo to display on your portfolio
+                  </p>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+                      {profilePhoto ? "Change Photo" : "Upload Photo"}
+                    </Button>
+                    {profilePhoto && (
+                      <Button variant="ghost" size="sm" onClick={() => setProfilePhoto(null)}>
+                        <X className="h-4 w-4 mr-1" /> Remove
+                      </Button>
+                    )}
+                  </div>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handlePhotoUpload}
+                />
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Bio */}
           <Card className="card-surface border-border mb-6">
