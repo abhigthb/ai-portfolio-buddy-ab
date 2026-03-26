@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { Plus, FileText, Eye, Trash2, Download, Share2, RefreshCw } from "lucide-react";
+import { Plus, FileText, Eye, Trash2, Share2, RefreshCw } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import DownloadOptions from "@/components/DownloadOptions";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -72,21 +73,6 @@ const Dashboard = () => {
     setPreviewHtml(portfolio.generated_html);
   };
 
-  const handleDownload = (portfolio: Portfolio) => {
-    if (!portfolio.generated_html) {
-      toast.error("No HTML to download");
-      return;
-    }
-    const blob = new Blob([portfolio.generated_html], { type: "text/html" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `portfolio-${portfolio.name.toLowerCase().replace(/\s+/g, "-")}.html`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Downloaded!");
-  };
-
   const handleShare = (portfolio: Portfolio) => {
     if (!portfolio.is_published || !portfolio.slug) {
       toast.error("Publish the portfolio first to share it");
@@ -96,7 +82,6 @@ const Dashboard = () => {
     navigator.clipboard.writeText(publicUrl).then(() => {
       toast.success("Share link copied to clipboard!");
     }).catch(() => {
-      // Fallback for older browsers
       const input = document.createElement("input");
       input.value = publicUrl;
       document.body.appendChild(input);
@@ -112,7 +97,6 @@ const Dashboard = () => {
       toast.error("No saved data to regenerate from");
       return;
     }
-    // Navigate to template selection with portfolio data pre-loaded
     navigate("/select-template", {
       state: {
         portfolioData: portfolio.portfolio_data,
@@ -190,36 +174,16 @@ const Dashboard = () => {
                         Created {new Date(p.created_at).toLocaleDateString()}
                       </p>
                       <div className="flex flex-wrap gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleView(p)}
-                          disabled={!p.generated_html}
-                        >
+                        <Button variant="outline" size="sm" onClick={() => handleView(p)} disabled={!p.generated_html}>
                           <Eye className="h-4 w-4 mr-1" /> View
                         </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleDownload(p)}
-                          disabled={!p.generated_html}
-                        >
-                          <Download className="h-4 w-4 mr-1" /> Download
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleShare(p)}
-                          disabled={!p.is_published || !p.slug}
-                        >
+                        {p.generated_html && (
+                          <DownloadOptions html={p.generated_html} name={p.name} variant="default" size="sm" />
+                        )}
+                        <Button variant="outline" size="sm" onClick={() => handleShare(p)} disabled={!p.is_published || !p.slug}>
                           <Share2 className="h-4 w-4 mr-1" /> Share
                         </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleRegenerate(p)}
-                          disabled={!p.portfolio_data}
-                        >
+                        <Button variant="outline" size="sm" onClick={() => handleRegenerate(p)} disabled={!p.portfolio_data}>
                           <RefreshCw className="h-4 w-4 mr-1" /> Regenerate
                         </Button>
                       </div>
@@ -232,7 +196,6 @@ const Dashboard = () => {
         </motion.div>
       </div>
 
-      {/* Portfolio Preview Dialog */}
       <Dialog open={!!previewHtml} onOpenChange={(open) => !open && setPreviewHtml(null)}>
         <DialogContent className="max-w-5xl h-[85vh] flex flex-col p-0">
           <DialogHeader className="p-4 pb-2 border-b border-border">

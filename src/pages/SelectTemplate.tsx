@@ -6,7 +6,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
 import { Check, ArrowRight, Sparkles, Pen } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import CustomStylePreview from "@/components/CustomStylePreview";
 
 const templates = [
   {
@@ -260,7 +259,7 @@ const SelectTemplate = () => {
             ))}
           </div>
 
-          {/* Custom Style Input */}
+          {/* Custom Style Input - no live preview */}
           <Card className="card-surface border-border mb-10 max-w-2xl mx-auto">
             <CardContent className="p-6">
               <div className="flex items-center gap-2 mb-3">
@@ -268,7 +267,7 @@ const SelectTemplate = () => {
                 <h3 className="font-display font-semibold text-sm">Custom Style (Optional)</h3>
               </div>
               <p className="text-xs text-muted-foreground mb-3">
-                Describe your own template style. This will override the selected template above.
+                Describe your own template style. This will override the selected template above and apply when you generate.
               </p>
               <Textarea
                 placeholder="e.g. A retro 80s vaporwave theme with pastel gradients, pixel fonts, and neon grid backgrounds..."
@@ -276,7 +275,6 @@ const SelectTemplate = () => {
                 onChange={(e) => setCustomStyle(e.target.value)}
                 className="min-h-[80px] text-sm"
               />
-              <CustomStylePreview customStyle={customStyle} />
             </CardContent>
           </Card>
 

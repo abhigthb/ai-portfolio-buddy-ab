@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { Download, Globe, Loader2, ExternalLink, Github, Linkedin, Twitter, Mail } from "lucide-react";
+import { Globe, Loader2, ExternalLink, Github, Linkedin, Twitter, Mail } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import DownloadOptions from "@/components/DownloadOptions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -19,9 +20,10 @@ interface PortfolioData {
   email?: string;
   phone?: string;
   socials?: { github?: string; linkedin?: string; twitter?: string; website?: string };
-  projects?: { name: string; description: string; url: string }[];
+  projects?: { name: string; description: string; url: string; skills?: string[] }[];
   achievements?: string[];
   workshops?: { name: string; organizer?: string; date?: string }[];
+  profilePhoto?: string;
 }
 
 const PreviewPortfolio = () => {
@@ -76,18 +78,6 @@ const PreviewPortfolio = () => {
     }
   };
 
-  const handleDownload = () => {
-    if (!generatedHtml) return;
-    const blob = new Blob([generatedHtml], { type: "text/html" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `portfolio-${data.name?.replace(/\s+/g, "-").toLowerCase() || "site"}.html`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Portfolio downloaded!");
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -98,10 +88,16 @@ const PreviewPortfolio = () => {
             Preview, generate, and download your portfolio
           </p>
 
-          {/* Preview card with extracted data */}
           <Card className="card-surface border-border mb-8">
             <CardContent className="p-8">
               <div className="text-center mb-8">
+                {data.profilePhoto && (
+                  <img
+                    src={data.profilePhoto}
+                    alt="Profile"
+                    className="w-24 h-24 rounded-full mx-auto mb-4 object-cover border-2 border-primary/20"
+                  />
+                )}
                 <h2 className="font-display text-4xl font-bold gradient-text mb-2">{data.name || "Your Name"}</h2>
                 <p className="text-xl text-muted-foreground">{data.title || "Your Title"}</p>
               </div>
@@ -112,7 +108,6 @@ const PreviewPortfolio = () => {
                 </p>
               )}
 
-              {/* Social Links */}
               {data.socials && (
                 <div className="flex justify-center gap-4 mb-8">
                   {data.socials.github && (
@@ -138,7 +133,6 @@ const PreviewPortfolio = () => {
                 </div>
               )}
 
-              {/* Skills */}
               {data.skills && data.skills.length > 0 && (
                 <div className="mb-8">
                   <h3 className="font-display text-lg font-semibold mb-3 text-center">Skills</h3>
@@ -152,7 +146,6 @@ const PreviewPortfolio = () => {
                 </div>
               )}
 
-              {/* Experience */}
               {data.experience && data.experience.filter(e => e.role && e.company && !e.role.toLowerCase().includes("not specified") && !e.company.toLowerCase().includes("not specified")).length > 0 && (
                 <div className="mb-8">
                   <h3 className="font-display text-lg font-semibold mb-4 text-center">Experience</h3>
@@ -172,7 +165,6 @@ const PreviewPortfolio = () => {
                 </div>
               )}
 
-              {/* Projects */}
               {data.projects && data.projects.length > 0 && (
                 <div className="mb-8">
                   <h3 className="font-display text-lg font-semibold mb-4 text-center">Projects</h3>
@@ -194,7 +186,6 @@ const PreviewPortfolio = () => {
                 </div>
               )}
 
-              {/* Achievements */}
               {data.achievements && data.achievements.length > 0 && (
                 <div className="mb-8">
                   <h3 className="font-display text-lg font-semibold mb-3 text-center">Achievements</h3>
@@ -206,7 +197,6 @@ const PreviewPortfolio = () => {
                 </div>
               )}
 
-              {/* Workshops & Certifications */}
               {data.workshops && data.workshops.length > 0 && (
                 <div className="mb-8">
                   <h3 className="font-display text-lg font-semibold mb-4 text-center">Workshops & Certifications</h3>
@@ -229,7 +219,6 @@ const PreviewPortfolio = () => {
             </CardContent>
           </Card>
 
-          {/* Actions */}
           <div className="flex flex-wrap justify-center gap-4">
             <Button variant="hero" size="lg" onClick={handleGenerate} disabled={generating}>
               {generating ? (
@@ -239,9 +228,7 @@ const PreviewPortfolio = () => {
               )}
             </Button>
             {generatedHtml && (
-              <Button variant="hero-outline" size="lg" onClick={handleDownload}>
-                <Download className="h-4 w-4 mr-2" /> Download HTML
-              </Button>
+              <DownloadOptions html={generatedHtml} name={data.name || "portfolio"} />
             )}
           </div>
         </motion.div>
