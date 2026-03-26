@@ -59,7 +59,35 @@ CRITICAL RULES:
 - Remove any experience, education, or other entries that have "Not Specified" values.
 - Include ALL provided data fields that have real values: name, title, summary/bio, skills, experience, education, contact info, social links, projects, achievements, workshops/certifications.
 - Every piece of text in the portfolio MUST come directly from the provided data.
-- At the VERY END of the portfolio, add a section titled "Companies Hiring for Your Skills" or similar. Based on the user's skills list, suggest 5-8 well-known real companies that actively hire people with those skills. Show each company name with a brief one-line note about why it's relevant to the user's skillset. Style this section to match the template.
+
+DYNAMIC BACKGROUND REQUIREMENT:
+- The portfolio background MUST NOT be a flat solid color. Use gradients, subtle patterns, animated backgrounds using CSS, or layered effects.
+- Add subtle CSS animations like floating particles, gradient shifts, or parallax-style scroll effects using pure CSS.
+- Each section should have slightly different background treatment for visual interest.
+
+INTERACTIVE SKILLS-TO-PROJECTS FEATURE:
+- Make each skill in the Skills section CLICKABLE.
+- When a skill is clicked, smoothly scroll to or highlight the Projects section.
+- Filter/highlight projects that are relevant to that skill (match by checking if the project description or name contains the skill keyword).
+- Use JavaScript to implement this interactivity. Add a click handler on each skill badge.
+- When clicked, add a visual highlight (glow, border, scale) to matching projects and dim non-matching ones.
+- Add a "Show All" button to reset the filter.
+- Include smooth scroll animation when navigating to projects.
+
+PROFILE PHOTO:
+- If a profilePhoto field is provided (as a base64 data URL), display it as a circular profile image near the name/title area.
+
+COMPANIES SECTION:
+- At the VERY END of the portfolio, add a section titled "Companies Hiring for Your Skills" or similar.
+- Based on the user's skills list, suggest 5-8 well-known real companies that actively hire people with those skills.
+- Show each company name with a brief one-line note about why it's relevant to the user's skillset.
+- Style this section to match the template.
+
+SCROLL ANIMATIONS:
+- Add CSS-only or minimal JS scroll-triggered fade-in animations for each section.
+- Use IntersectionObserver for reveal-on-scroll effects.
+- Sections should fade in and slide up as the user scrolls down.
+
 - Include all CSS inline in a <style> tag. Make it fully responsive.
 - Return ONLY the complete HTML string, no markdown code fences or explanation.`,
           },
