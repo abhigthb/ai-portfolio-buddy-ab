@@ -108,7 +108,8 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mb-8">
+          {/* Stats Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             <Card className="card-surface border-border">
               <CardContent className="p-6 flex items-center gap-4">
                 <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -131,13 +132,40 @@ const AdminDashboard = () => {
                 </div>
               </CardContent>
             </Card>
+            <Card className="card-surface border-border">
+              <CardContent className="p-6 flex items-center gap-4">
+                <div className="h-12 w-12 rounded-xl bg-green-500/10 flex items-center justify-center">
+                  <TrendingUp className="h-6 w-6 text-green-500" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{portfolios.filter(p => p.is_published).length}</p>
+                  <p className="text-sm text-muted-foreground">Published</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="card-surface border-border">
+              <CardContent className="p-6 flex items-center gap-4">
+                <div className="h-12 w-12 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                  <BarChart3 className="h-6 w-6 text-orange-500" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{portfolios.filter(p => !p.is_published).length}</p>
+                  <p className="text-sm text-muted-foreground">Drafts</p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
-          <Tabs defaultValue="users">
+          <Tabs defaultValue="analytics">
             <TabsList className="mb-6">
+              <TabsTrigger value="analytics"><BarChart3 className="h-4 w-4 mr-1" /> Analytics</TabsTrigger>
               <TabsTrigger value="users"><Users className="h-4 w-4 mr-1" /> Users</TabsTrigger>
               <TabsTrigger value="portfolios"><FileText className="h-4 w-4 mr-1" /> Portfolios</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="analytics">
+              <AnalyticsSection portfolios={portfolios} users={users} />
+            </TabsContent>
 
             <TabsContent value="users">
               <div className="space-y-3">
