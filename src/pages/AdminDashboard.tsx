@@ -252,4 +252,133 @@ const AdminDashboard = () => {
   );
 };
 
+const CHART_COLORS = ["hsl(250, 84%, 54%)", "hsl(170, 70%, 45%)", "hsl(280, 80%, 60%)", "hsl(40, 90%, 55%)", "hsl(0, 84%, 60%)"];
+
+const AnalyticsSection = ({ portfolios, users }: { portfolios: Portfolio[]; users: UserProfile[] }) => {
+  const trendData = useMemo(() => {
+    const grouped: Record<string, number> = {};
+    portfolios.forEach((p) => {
+      const date = new Date(p.created_at);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      grouped[key] = (grouped[key] || 0) + 1;
+    });
+    return Object.entries(grouped)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([month, count]) => ({ month, portfolios: count }));
+  }, [portfolios]);
+
+  const templateData = useMemo(() => {
+    const grouped: Record<string, number> = {};
+    portfolios.forEach((p) => {
+      grouped[p.template] = (grouped[p.template] || 0) + 1;
+    });
+    return Object.entries(grouped).map(([name, value]) => ({ name, value }));
+  }, [portfolios]);
+
+  const userSignupData = useMemo(() => {
+    const grouped: Record<string, number> = {};
+    users.forEach((u) => {
+      const date = new Date(u.created_at);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      grouped[key] = (grouped[key] || 0) + 1;
+    });
+    return Object.entries(grouped)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([month, count]) => ({ month, signups: count }));
+  }, [users]);
+
+  return (
+    <div className="space-y-6">
+      {/* Portfolio Generation Trend */}
+      <Card className="card-surface border-border">
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-primary" /> Portfolio Generation Trend
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={trendData}>
+                <defs>
+                  <linearGradient id="colorPortfolios" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(250, 84%, 54%)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="hsl(250, 84%, 54%)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 13%, 87%)" opacity={0.3} />
+                <XAxis dataKey="month" stroke="hsl(220, 10%, 46%)" fontSize={12} />
+                <YAxis stroke="hsl(220, 10%, 46%)" fontSize={12} allowDecimals={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(225, 20%, 12%)",
+                    border: "1px solid hsl(225, 15%, 20%)",
+                    borderRadius: "8px",
+                    color: "hsl(220, 15%, 95%)",
+                  }}
+                />
+                <Area type="monotone" dataKey="portfolios" stroke="hsl(250, 84%, 54%)" fill="url(#colorPortfolios)" strokeWidth={2} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid md:grid-cols-2 gap-6">
+        {/* Template Usage */}
+        <Card className="card-surface border-border">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-accent" /> Template Usage
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={templateData} cx="50%" cy="50%" innerRadius={50} outerRadius={90} paddingAngle={4} dataKey="value" label={({ name, value }) => `${name} (${value})`}>
+                    {templateData.map((_, index) => (
+                      <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* User Signups */}
+        <Card className="card-surface border-border">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Users className="h-5 w-5 text-primary" /> User Signups
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={userSignupData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 13%, 87%)" opacity={0.3} />
+                  <XAxis dataKey="month" stroke="hsl(220, 10%, 46%)" fontSize={12} />
+                  <YAxis stroke="hsl(220, 10%, 46%)" fontSize={12} allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "hsl(225, 20%, 12%)",
+                      border: "1px solid hsl(225, 15%, 20%)",
+                      borderRadius: "8px",
+                      color: "hsl(220, 15%, 95%)",
+                    }}
+                  />
+                  <Bar dataKey="signups" fill="hsl(170, 70%, 45%)" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
 export default AdminDashboard;
