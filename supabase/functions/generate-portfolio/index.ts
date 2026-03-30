@@ -100,7 +100,7 @@ SCROLL ANIMATIONS:
           },
           {
             role: "user",
-            content: `Generate a "${template}" style portfolio website. The template style MUST be "${template}" - follow the ${template.toUpperCase()} template instructions exactly. Use ONLY this data (do not add anything not present here, remove any "Not Specified" values): ${JSON.stringify(portfolioData)}`,
+            content: `Generate a "${template}" style portfolio website. The template style MUST be "${template}" - follow the ${template.toUpperCase()} template instructions exactly. Use ONLY this data (do not add anything not present here, remove any "Not Specified" values): ${JSON.stringify(promptData)}`,
           },
         ],
       }),
