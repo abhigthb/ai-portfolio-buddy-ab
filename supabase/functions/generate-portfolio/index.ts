@@ -32,6 +32,13 @@ serve(async (req) => {
     const GOOGLE_GEMINI_API_KEY = Deno.env.get("GOOGLE_GEMINI_API_KEY");
     if (!GOOGLE_GEMINI_API_KEY) throw new Error("GOOGLE_GEMINI_API_KEY is not configured");
 
+    // Strip large base64 photo from prompt to avoid timeouts, inject into HTML after generation
+    const profilePhoto = portfolioData.profilePhoto;
+    const promptData = { ...portfolioData };
+    if (promptData.profilePhoto) {
+      promptData.profilePhoto = "PROVIDED_SEPARATELY";
+    }
+
     const styleGuide = customStyle
       ? `CUSTOM USER STYLE: ${customStyle}. Follow this custom description exactly for colors, fonts, layout, and overall aesthetic.`
       : (templateStyles[template] || templateStyles["minimal"]);
