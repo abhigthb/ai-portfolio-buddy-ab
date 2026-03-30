@@ -82,7 +82,7 @@ INTERACTIVE SKILLS-TO-PROJECTS FEATURE:
 - Include smooth scroll animation when navigating to projects.
 
 PROFILE PHOTO:
-- If a profilePhoto field is provided (as a base64 data URL), display it as a circular profile image near the name/title area.
+- If a profilePhoto field says "PROVIDED_SEPARATELY", add an <img> tag with id="profile-photo" class="profile-img" as a placeholder. Use src="" as placeholder.
 
 COMPANIES SECTION:
 - At the VERY END of the portfolio, add a section titled "Companies Hiring for Your Skills" or similar.
