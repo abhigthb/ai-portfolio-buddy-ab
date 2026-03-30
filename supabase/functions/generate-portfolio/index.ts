@@ -43,18 +43,12 @@ serve(async (req) => {
       ? `CUSTOM USER STYLE: ${customStyle}. Follow this custom description exactly for colors, fonts, layout, and overall aesthetic.`
       : (templateStyles[template] || templateStyles["minimal"]);
 
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${GOOGLE_GEMINI_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "gemini-2.0-flash",
-        messages: [
-          {
-            role: "system",
-            content: `You are a portfolio website generator. Generate a complete, standalone HTML file with inline CSS and JS.
+    const requestBody = JSON.stringify({
+      model: "gemini-2.0-flash",
+      messages: [
+        {
+          role: "system",
+          content: `You are a portfolio website generator. Generate a complete, standalone HTML file with inline CSS and JS.
 
 STYLE: ${styleGuide}
 
@@ -67,25 +61,38 @@ RULES:
 - Add a "Companies Hiring for Your Skills" section at the end with 5-8 real companies.
 - Add fade-in scroll animations using IntersectionObserver.
 - Fully responsive. Return ONLY the HTML, no markdown fences.`,
-          },
-          {
-            role: "user",
-            content: `Generate a "${template}" portfolio. Data: ${JSON.stringify(promptData)}`,
-          },
-        ],
-      }),
+        },
+        {
+          role: "user",
+          content: `Generate a "${template}" portfolio. Data: ${JSON.stringify(promptData)}`,
+        },
+      ],
     });
+
+    const makeRequest = async (attempt: number): Promise<Response> => {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${GOOGLE_GEMINI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: requestBody,
+      });
+      if (res.status === 429 && attempt < 3) {
+        const wait = (attempt + 1) * 5000;
+        console.log(`Rate limited, retrying in ${wait}ms (attempt ${attempt + 1})`);
+        await new Promise(r => setTimeout(r, wait));
+        return makeRequest(attempt + 1);
+      }
+      return res;
+    };
+
+    const response = await makeRequest(0);
 
     if (!response.ok) {
       if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded, please try again later." }), {
+        return new Response(JSON.stringify({ error: "Rate limit exceeded, please try again in a minute." }), {
           status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "Payment required, please add credits." }), {
-          status: 402,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
