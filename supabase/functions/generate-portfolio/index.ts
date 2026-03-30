@@ -50,57 +50,27 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gemini-2.5-flash",
+        model: "gemini-2.0-flash",
         messages: [
           {
             role: "system",
-            content: `You are a portfolio website generator. Generate a complete, beautiful, standalone HTML file.
+            content: `You are a portfolio website generator. Generate a complete, standalone HTML file with inline CSS and JS.
 
-TEMPLATE STYLE TO USE (THIS IS THE MOST IMPORTANT PART - YOU MUST FOLLOW THESE EXACT VISUAL INSTRUCTIONS):
-${styleGuide}
+STYLE: ${styleGuide}
 
-CRITICAL RULES:
-- The visual design MUST STRICTLY match the template style described above. This is non-negotiable. The background colors, fonts, layout, and overall aesthetic MUST be completely different for each template.
-- Use ONLY the data provided. Do NOT invent, fabricate, or add any placeholder content.
-- If a field is missing, empty, or says "Not Specified", simply OMIT that entire section. Never use placeholder text like "Not Specified".
-- Remove any experience, education, or other entries that have "Not Specified" values.
-- Include ALL provided data fields that have real values: name, title, summary/bio, skills, experience, education, contact info, social links, projects, achievements, workshops/certifications.
-- Every piece of text in the portfolio MUST come directly from the provided data.
-
-DYNAMIC BACKGROUND REQUIREMENT:
-- The portfolio background MUST NOT be a flat solid color. Use gradients, subtle patterns, animated backgrounds using CSS, or layered effects.
-- Add subtle CSS animations like floating particles, gradient shifts, or parallax-style scroll effects using pure CSS.
-- Each section should have slightly different background treatment for visual interest.
-
-INTERACTIVE SKILLS-TO-PROJECTS FEATURE:
-- Make each skill in the Skills section CLICKABLE.
-- When a skill is clicked, smoothly scroll to or highlight the Projects section.
-- Filter/highlight projects that are relevant to that skill (match by checking if the project description or name contains the skill keyword).
-- Use JavaScript to implement this interactivity. Add a click handler on each skill badge.
-- When clicked, add a visual highlight (glow, border, scale) to matching projects and dim non-matching ones.
-- Add a "Show All" button to reset the filter.
-- Include smooth scroll animation when navigating to projects.
-
-PROFILE PHOTO:
-- If a profilePhoto field says "PROVIDED_SEPARATELY", add an <img> tag with id="profile-photo" class="profile-img" as a placeholder. Use src="" as placeholder.
-
-COMPANIES SECTION:
-- At the VERY END of the portfolio, add a section titled "Companies Hiring for Your Skills" or similar.
-- Based on the user's skills list, suggest 5-8 well-known real companies that actively hire people with those skills.
-- Show each company name with a brief one-line note about why it's relevant to the user's skillset.
-- Style this section to match the template.
-
-SCROLL ANIMATIONS:
-- Add CSS-only or minimal JS scroll-triggered fade-in animations for each section.
-- Use IntersectionObserver for reveal-on-scroll effects.
-- Sections should fade in and slide up as the user scrolls down.
-
-- Include all CSS inline in a <style> tag. Make it fully responsive.
-- Return ONLY the complete HTML string, no markdown code fences or explanation.`,
+RULES:
+- Follow the template style exactly for colors, fonts, layout.
+- Use ONLY the provided data. OMIT sections with missing/"Not Specified" data.
+- Use gradients or subtle patterns for backgrounds, not flat colors.
+- Make skills clickable to highlight related projects.
+- If profilePhoto is "PROVIDED_SEPARATELY", add <img id="profile-photo" class="profile-img" src="" style="width:120px;height:120px;border-radius:50%;object-fit:cover"> near the name.
+- Add a "Companies Hiring for Your Skills" section at the end with 5-8 real companies.
+- Add fade-in scroll animations using IntersectionObserver.
+- Fully responsive. Return ONLY the HTML, no markdown fences.`,
           },
           {
             role: "user",
-            content: `Generate a "${template}" style portfolio website. The template style MUST be "${template}" - follow the ${template.toUpperCase()} template instructions exactly. Use ONLY this data (do not add anything not present here, remove any "Not Specified" values): ${JSON.stringify(promptData)}`,
+            content: `Generate a "${template}" portfolio. Data: ${JSON.stringify(promptData)}`,
           },
         ],
       }),
