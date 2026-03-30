@@ -128,6 +128,13 @@ SCROLL ANIMATIONS:
     let html = aiResult.choices?.[0]?.message?.content || "";
     html = html.replace(/^```html?\n?/i, "").replace(/\n?```$/i, "").trim();
 
+    // Inject the actual profile photo back into the HTML
+    if (profilePhoto && profilePhoto.startsWith("data:")) {
+      html = html.replace(/(<img[^>]*id=["']profile-photo["'][^>]*src=["'])[^"']*["']/i, `$1${profilePhoto}"`);
+      // Fallback: replace any empty src profile-img
+      html = html.replace(/(<img[^>]*class=["'][^"']*profile-img[^"']*["'][^>]*src=["'])[^"']*["']/i, `$1${profilePhoto}"`);
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
