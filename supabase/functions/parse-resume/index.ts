@@ -111,84 +111,125 @@ serve(async (req) => {
     }
 
     // Step 4: Call AI to structure the data
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${GOOGLE_GEMINI_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "gemini-2.5-flash",
-        messages,
-        tools: [
-          {
-            type: "function",
-            function: {
-              name: "return_parsed_resume",
-              description: "Return the parsed resume data. ONLY include fields that were actually found in the resume text. Do not fabricate any data.",
-              parameters: {
-                type: "object",
-                properties: {
-                  name: { type: "string", description: "The person's full name exactly as written in the resume" },
-                  title: { type: "string", description: "Job title or professional headline from the resume" },
-                  summary: { type: "string", description: "Professional summary/objective from the resume, if present" },
-                  skills: { type: "array", items: { type: "string" }, description: "Skills listed in the resume" },
-                  experience: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      properties: {
-                        company: { type: "string" },
-                        role: { type: "string" },
-                        duration: { type: "string" },
-                        description: { type: "string" },
-                      },
-                      required: ["company", "role", "duration", "description"],
-                    },
-                    description: "Work experience entries from the resume",
+    const tools = [
+      {
+        type: "function",
+        function: {
+          name: "return_parsed_resume",
+          description: "Return the parsed resume data. ONLY include fields that were actually found in the resume text. Do not fabricate any data.",
+          parameters: {
+            type: "object",
+            properties: {
+              name: { type: "string", description: "The person's full name exactly as written in the resume" },
+              title: { type: "string", description: "Job title or professional headline from the resume" },
+              summary: { type: "string", description: "Professional summary/objective from the resume, if present" },
+              skills: { type: "array", items: { type: "string" }, description: "Skills listed in the resume" },
+              experience: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    company: { type: "string" },
+                    role: { type: "string" },
+                    duration: { type: "string" },
+                    description: { type: "string" },
                   },
-                  education: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      properties: {
-                        institution: { type: "string" },
-                        degree: { type: "string" },
-                        year: { type: "string" },
-                      },
-                      required: ["institution", "degree", "year"],
-                    },
-                    description: "Education entries from the resume",
-                  },
-                  email: { type: "string", description: "Email address from the resume" },
-                  phone: { type: "string", description: "Phone number from the resume" },
-                  achievements: {
-                    type: "array",
-                    items: { type: "string" },
-                    description: "Achievements, awards, honors, or accomplishments mentioned in the resume",
-                  },
-                  workshops: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      properties: {
-                        name: { type: "string" },
-                        organizer: { type: "string" },
-                        date: { type: "string" },
-                      },
-                      required: ["name"],
-                    },
-                    description: "Workshops, certifications, courses, or training programs from the resume",
-                  },
+                  required: ["company", "role", "duration", "description"],
                 },
-                required: ["name"],
+                description: "Work experience entries from the resume",
+              },
+              education: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    institution: { type: "string" },
+                    degree: { type: "string" },
+                    year: { type: "string" },
+                  },
+                  required: ["institution", "degree", "year"],
+                },
+                description: "Education entries from the resume",
+              },
+              email: { type: "string", description: "Email address from the resume" },
+              phone: { type: "string", description: "Phone number from the resume" },
+              achievements: {
+                type: "array",
+                items: { type: "string" },
+                description: "Achievements, awards, honors, or accomplishments mentioned in the resume",
+              },
+              workshops: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    name: { type: "string" },
+                    organizer: { type: "string" },
+                    date: { type: "string" },
+                  },
+                  required: ["name"],
+                },
+                description: "Workshops, certifications, courses, or training programs from the resume",
               },
             },
+            required: ["name"],
           },
-        ],
-        tool_choice: { type: "function", function: { name: "return_parsed_resume" } },
-      }),
-    });
+        },
+      },
+    ];
+    const toolChoice = { type: "function", function: { name: "return_parsed_resume" } };
+
+    let response: Response;
+
+    if (OPENAI_API_KEY) {
+      console.log("Using OpenAI API for parsing");
+      response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${OPENAI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          messages,
+          tools,
+          tool_choice: toolChoice,
+        }),
+      });
+
+      if (!response.ok && GOOGLE_GEMINI_API_KEY) {
+        const errText = await response.text();
+        console.error("OpenAI failed, falling back to Gemini:", response.status, errText);
+        response = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${GOOGLE_GEMINI_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "gemini-2.5-flash",
+            messages,
+            tools,
+            tool_choice: toolChoice,
+          }),
+        });
+      }
+    } else {
+      console.log("Using Gemini API for parsing");
+      response = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${GOOGLE_GEMINI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "gemini-2.5-flash",
+          messages,
+          tools,
+          tool_choice: toolChoice,
+        }),
+      });
+    }
 
     if (!response.ok) {
       if (response.status === 429) {
