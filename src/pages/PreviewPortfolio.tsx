@@ -60,6 +60,27 @@ const PreviewPortfolio = () => {
     return clean;
   };
 
+  const getErrorMessage = async (error: unknown) => {
+    if (error && typeof error === "object" && "context" in error) {
+      const response = (error as { context?: Response }).context;
+      if (response instanceof Response) {
+        try {
+          const payload = await response.json();
+          if (payload?.error) return payload.error as string;
+        } catch {
+          try {
+            const text = await response.text();
+            if (text) return text;
+          } catch {
+            return error instanceof Error ? error.message : "Generation failed";
+          }
+        }
+      }
+    }
+
+    return error instanceof Error ? error.message : "Generation failed";
+  };
+
   const handleGenerate = async () => {
     setGenerating(true);
     try {
@@ -68,11 +89,16 @@ const PreviewPortfolio = () => {
         body: { portfolioData: cleanedData, template, customStyle: customStyle || undefined, userId: user?.id },
       });
       if (error) throw error;
+      if (!result?.ok || !result?.html) {
+        throw new Error(result?.error || "Generation failed");
+      }
+
       setGeneratedHtml(result.html);
+      if (result.warning) toast.warning(result.warning);
       toast.success("Portfolio generated!");
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      toast.error(err.message || "Generation failed");
+      toast.error(await getErrorMessage(err));
     } finally {
       setGenerating(false);
     }
