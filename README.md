@@ -4,7 +4,7 @@ The fastest way to turn a resume into a live, interactive AI portfolio.
 A modern, responsive AI-powered portfolio application designed to showcase professional achievements and projects with a seamless user experience.
 
 ## 🚀 Live Demo
-Check out the live application here: [ab-ai-portfolio-buddy-66.lovable.app](https://ab-ai-portfolio-buddy-66.lovable.app)
+Check out the live application here: [https://abh-ai-portfolio-buddy.lovable.app](https://abh-ai-portfolio-buddy.lovable.app)
 
 ## ✨ Features
 * **AI-Driven Interface:** Built with an intelligent design philosophy for modern web standards.
